@@ -6,6 +6,10 @@ Reusable, testable workflow distilled from the Android automotive voice-agent an
 
 The optional [portable Stop-hook continuation](docs/HOOK_CYCLE.md) carries the Android repo's bounded keep-going mechanism into this project: it reads the validated work frontier, routes around blocked dependencies, and stops on no progress or a stale end-state review. It is **off by default** and does not discover unrecorded tasks or replace real verification.
 
+**Stop points** are defined by fundamentals: an agent stops, hands off or asks only when the next step would violate one of AGENTS.md F1-F7 (authority, irreversible or outward action, invariant, evidence integrity, secrets, budget, nothing authorized left); otherwise it keeps executing and exploring. The keep-going hook repeats the rule when it continues a run.
+
+The **self-improvement** skills (copied from pskoett/pskoett-ai-skills) run from hooks: they log failures and corrections to `.learnings/`, verify heals by re-running, and list recurring patterns as promotion candidates that the owner approves before AGENTS.md or a skill changes.
+
 The optional Claude Code pre-tool guard (`scripts/pre_tool_guard.py`) can block out-of-scope file edits and common destructive shell commands **before** execution. It is opt-in and defense-in-depth, not a full OS sandbox; see the [pre-tool guard guide](docs/PRE_TOOL_GUARD.md).
 
 For environments without GPU or model weights, the host-run supervisor now supports a runner-owned [capability snapshot](docs/ENVIRONMENT_CONTINUATION.md): resource-dependent tasks become `BLOCKED_EXTERNAL` while independent CPU work continues. `--require-remote` optionally prevents local-only task PASS from becoming successful delivery before the reviewed commit is observed on the authorized remote branch. Neither mechanism runs automatically in a standalone Codex Cloud conversation; the external supervisor must be configured and invoked.
@@ -90,7 +94,10 @@ See [AI Builder Bible](docs/AI_BUILDER_BIBLE.md), [pre-tool guard guide](docs/PR
 | `docs/PRACTICE_COVERAGE.md` | verified coverage audit and remaining migration roadmap |
 | `docs/PRE_TOOL_GUARD.md` | opt-in pre-tool guard setup, test procedure, and limitations |
 | `.claude/hooks/ai-native-stop.py` | opt-in end-state Stop hook, guards recursive loops |
-| `.claude/settings.json` | PreToolUse and Stop hook registrations; pre-tool guard is disabled unless explicitly enabled |
+| `.claude/settings.json` | PreToolUse, Stop and self-improvement hook registrations; pre-tool guard is disabled unless explicitly enabled |
+| `.claude/skills/{self-improvement,self-healing,learning-aggregator}` | community skill-evolution skills (MIT, pinned by SHA-256): log learnings, verify heals, report promotion candidates |
+| `.claude/hooks/learning_candidates.py` | SessionStart hook: lists `.learnings/` patterns that meet the promotion rule; read-only |
+| `.learnings/` | learning, error, feature-request (and heal) logs the skills write to |
 | `examples/contract.json` | sample spec/acceptance/budget/CLI gate contract |
 | `adapters/aurel.json`, `adapters/android.json` | source-specific gate examples; not a claim those apps were tested here |
 | `tests/` | controller behavioral tests, including pre-tool policy, false PASS and stale review rejection |

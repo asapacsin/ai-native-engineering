@@ -47,6 +47,8 @@ class KeepGoingTests(unittest.TestCase):
         result, _ = self.run_hook()
         self.assertEqual(result["decision"], "block")
         self.assertIn("NEXT_ACTION [one]", result["reason"])
+        self.assertIn("Stop only when the next step would violate a fundamental", result["reason"])
+        self.assertIn("keep executing and exploring", result["reason"])
 
     def test_blocked_item_does_not_block_independent_item(self):
         self.set_work([task("gpu", "BLOCKED_EXTERNAL", blocked_by="GPU unavailable"),
@@ -96,6 +98,7 @@ class KeepGoingTests(unittest.TestCase):
                  "last_assistant_message": "Want me to keep going?"}
         result, _ = self.run_hook(event)
         self.assertIn("Do not ask the owner", result["reason"])
+        self.assertIn("names a fundamental (F1-F7)", result["reason"])
 
     def test_serialized_stop_entry_point_invokes_continuation(self):
         wrapper = ROOT / ".claude" / "hooks" / "ai-native-stop.py"

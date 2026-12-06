@@ -140,14 +140,18 @@ def route(event: dict, repo: Path, registry: Path) -> tuple[bool, str]:
         "(%d eligible). Do not end this turn. NEXT_ACTION [%s]: %s. "
         "Use the existing task contract and Executor; run objective gates and "
         "independent review, then update work-registry status with real evidence. "
-        "Do not mark PASS merely because the implementation looks complete."
+        "Do not mark PASS merely because the implementation looks complete. "
+        "Stop only when the next step would violate a fundamental (AGENTS.md F1-F7: authority, "
+        "irreversible or outward action, invariant, evidence integrity, secrets, budget, nothing "
+        "authorized left) and name it; otherwise keep executing and exploring."
         % (len(candidates), next_work["id"], next_work["action"])
     )
     last = event.get("last_assistant_message", "")
     if isinstance(last, str) and ASKING.search(last[-1500:]):
         reason += (
             " Do not ask the owner for permission to do already-authorized routine work. "
-            "Keep genuinely human-only, credential, and irreversible choices deferred."
+            "A question is a stop point only when it names a fundamental (F1-F7); keep "
+            "genuinely human-only, credential, and irreversible choices deferred."
         )
     return True, reason
 
